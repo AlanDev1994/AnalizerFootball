@@ -14,6 +14,9 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.JsonNode;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 public class ApiFootballService {
 
@@ -75,6 +78,27 @@ public class ApiFootballService {
 
         log.info("Consulta de jogos ao vivo concluída: {} jogo(s)", matches.size());
         return matches;
+    }
+
+    public List<LiveMatchResponse> findMatchesByIds(List<Integer> fixtureIds) {
+        if (fixtureIds == null || fixtureIds.isEmpty()
+                || fixtureIds.size() > 20
+                || fixtureIds.stream().anyMatch(id -> id == null || id < 1)) {
+            throw new ApiFootballException(
+                    HttpStatus.BAD_REQUEST,
+                    "Informe de 1 a 20 IDs de partidas positivos."
+            );
+        }
+
+        List<Integer> distinctFixtureIds = fixtureIds.stream().distinct().toList();
+        log.info("Consultando {} partida(s) por ID na API-Football", distinctFixtureIds.size());
+        List<LiveMatchResponse> results = new ArrayList<>();
+        for (Integer fixtureId : distinctFixtureIds) {
+            results.add(findLiveMatch(fixtureId));
+        }
+
+        log.info("Consulta por IDs concluída: {} partida(s) retornada(s)", results.size());
+        return List.copyOf(results);
     }
 
     public LiveMatchResponse findLiveMatch(Integer fixtureId) {
@@ -173,12 +197,26 @@ public class ApiFootballService {
                 textOrNull(away.path("name")),
                 textOrNull(match.path("league").path("name")),
                 nullableInt(fixture.path("status").path("elapsed")),
+                findStatistic(statistics, home.path("id").asInt(-1), "Total Shots"),
+                findStatistic(statistics, home.path("id").asInt(-1), "Shots on Goal"),
+                findStatistic(statistics, home.path("id").asInt(-1), "Shots insidebox"),
+                findStatistic(statistics, home.path("id").asInt(-1), "Corner Kicks"),
                 findBallPossession(statistics, home.path("id").asInt(-1)),
-                findBallPossession(statistics, away.path("id").asInt(-1))
+                findStatistic(statistics, home.path("id").asInt(-1), "Passes accurate"),
+                findStatistic(statistics, away.path("id").asInt(-1), "Total Shots"),
+                findStatistic(statistics, away.path("id").asInt(-1), "Shots on Goal"),
+                findStatistic(statistics, away.path("id").asInt(-1), "Shots insidebox"),
+                findStatistic(statistics, away.path("id").asInt(-1), "Corner Kicks"),
+                findBallPossession(statistics, away.path("id").asInt(-1)),
+                findStatistic(statistics, away.path("id").asInt(-1), "Passes accurate")
         );
     }
 
     private String findBallPossession(JsonNode statistics, int teamId) {
+        return findStatistic(statistics, teamId, "Ball Possession");
+    }
+
+    private String findStatistic(JsonNode statistics, int teamId, String statisticType) {
         if (!statistics.isArray()) {
             throw new ApiFootballException(
                     HttpStatus.BAD_GATEWAY,
@@ -196,7 +234,7 @@ public class ApiFootballService {
                 continue;
             }
             for (JsonNode statistic : teamStats) {
-                if ("Ball Possession".equals(statistic.path("type").asText())) {
+                if (statisticType.equals(statistic.path("type").asText())) {
                     return textOrNull(statistic.path("value"));
                 }
             }

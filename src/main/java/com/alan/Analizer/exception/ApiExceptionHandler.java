@@ -16,6 +16,11 @@ public class ApiExceptionHandler {
         return ProblemDetail.forStatusAndDetail(exception.getStatus(), exception.getMessage());
     }
 
+    @ExceptionHandler(TelegramBotException.class)
+    public ProblemDetail handleTelegramBot(TelegramBotException exception) {
+        return ProblemDetail.forStatusAndDetail(exception.getStatus(), exception.getMessage());
+    }
+
     @ExceptionHandler(RestClientException.class)
     public ProblemDetail handleExternalApiFailure() {
         return ProblemDetail.forStatusAndDetail(

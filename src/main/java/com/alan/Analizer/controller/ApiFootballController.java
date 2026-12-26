@@ -6,8 +6,11 @@ import com.alan.Analizer.service.ApiFootballService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/football")
@@ -27,6 +30,11 @@ public class ApiFootballController {
     @GetMapping("/matches/live")
     public JsonNode findLiveMatches() {
         return apiFootballService.findLiveMatches();
+    }
+
+    @GetMapping("/matches/by-ids")
+    public List<LiveMatchResponse> findMatchesByIds(@RequestParam List<Integer> ids) {
+        return apiFootballService.findMatchesByIds(ids);
     }
 
     @GetMapping("/matches/{fixtureId}")
