@@ -1,5 +1,21 @@
 # Getting Started
 
+### Telegram match alerts
+
+Configure `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ALERT_CHAT_ID` in `.env`, along with
+`API_FOOTBALL_API_KEY`. Start a conversation with the bot using `/start` so Telegram
+allows it to send messages. The monitor checks only live fixtures matching records
+in `MatchGame` whose `dataMatchGame` is today's date. It checks every 60 seconds by
+default; change `FOOTBALL_ALERT_POLLING_DELAY_MS` to adjust the interval.
+
+Alerts use different labels for sustained superiority, extreme superiority, and
+back-and-forth shots. Sustained superiority requires a possession lead of at least
+10 percentage points and two more shots for five minutes. Extreme superiority uses
+20 percentage points, five more shots, and three more shots on target. The follow-up
+checks the same superiority five minutes after its initial alert. A back-and-forth
+alert is sent when each team records at least two additional shots in the same
+five-minute window.
+
 ### Reference Documentation
 For further reference, please consider the following sections:
 
@@ -24,4 +40,3 @@ Due to Maven's design, elements are inherited from the parent POM to the project
 While most of the inheritance is fine, it also inherits unwanted elements like `<license>` and `<developers>` from the parent.
 To prevent this, the project POM contains empty overrides for these elements.
 If you manually switch to a different parent and actually want the inheritance, you need to remove those overrides.
-
