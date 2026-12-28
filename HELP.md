@@ -16,6 +16,15 @@ checks the same superiority five minutes after its initial alert. A back-and-for
 alert is sent when each team records at least two additional shots in the same
 five-minute window.
 
+### Automatic daily match registration
+
+The application registers a `MatchSelection` and that day's matches every day at
+midnight, using the `America/Sao_Paulo` timezone by default. It includes the
+Bundesliga and 2. Bundesliga, Primeira Liga, La Liga and La Liga 2, Serie A
+(Italy), Premier League, Ligue 1, and Brasileirão Série A and B. Registration
+logs each selection and match created. Set `MATCH_GAME_TIMEZONE` to change the
+timezone and `MATCH_GAME_REGISTRATION_CRON` to change the schedule.
+
 ### Reference Documentation
 For further reference, please consider the following sections:
 

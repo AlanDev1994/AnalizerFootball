@@ -12,8 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -77,6 +79,38 @@ public class ApiFootballService {
         }
 
         log.info("Consulta de jogos ao vivo concluída: {} jogo(s)", matches.size());
+        return matches;
+    }
+
+    public JsonNode findFixturesByDate(LocalDate date, String timezone) {
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new ApiFootballException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Configure API_FOOTBALL_API_KEY no arquivo .env."
+            );
+        }
+        if (date == null || timezone == null || timezone.isBlank()) {
+            throw new ApiFootballException(
+                    HttpStatus.BAD_REQUEST,
+                    "Informe uma data e um fuso horário válidos para consultar os jogos."
+            );
+        }
+
+        String path = UriComponentsBuilder.fromPath("/fixtures")
+                .queryParam("date", date)
+                .queryParam("timezone", timezone)
+                .build()
+                .encode()
+                .toUriString();
+        log.info("Consultando jogos de {} na API-Football (fuso {})", date, timezone);
+        JsonNode response = request(path);
+        JsonNode matches = response.path("response");
+        if (!matches.isArray()) {
+            log.error("Resposta da API-Football não contém uma lista de jogos para {}", date);
+            throw new ApiFootballException(HttpStatus.BAD_GATEWAY, "Formato de resposta inesperado da API-Football.");
+        }
+
+        log.info("Consulta de jogos de {} concluída: {} jogo(s)", date, matches.size());
         return matches;
     }
 

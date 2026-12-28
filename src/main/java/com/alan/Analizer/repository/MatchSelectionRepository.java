@@ -3,9 +3,14 @@ package com.alan.Analizer.repository;
 import com.alan.Analizer.entity.MatchSelection;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.LocalDate;
+import java.util.Optional;
+
 public interface MatchSelectionRepository extends JpaRepository<MatchSelection, Integer> {
 
-    boolean existsByDataSelection(java.time.LocalDate dataSelection);
+    boolean existsByDataSelection(LocalDate dataSelection);
 
-    boolean existsByDataSelectionAndIdSelectionNot(java.time.LocalDate dataSelection, Integer idSelection);
+    boolean existsByDataSelectionAndIdSelectionNot(LocalDate dataSelection, Integer idSelection);
+
+    Optional<MatchSelection> findByDataSelection(LocalDate dataSelection);
 }

@@ -11,4 +11,9 @@ public interface MatchGameRepository extends JpaRepository<MatchGame, Integer> {
     List<MatchGame> findAllByMatchSelection_IdSelection(Integer idSelection);
 
     List<MatchGame> findAllByDataMatchGame(LocalDate dataMatchGame);
+
+    List<MatchGame> findAllByMatchSelection_IdSelectionAndDataMatchGame(
+            Integer idSelection,
+            LocalDate dataMatchGame
+    );
 }
